@@ -237,6 +237,7 @@ Command-line options for OrthoFinder
   | `-X`      | Gene names without their species prefix in gene trees, alignments and Duplications.tsv. |
   | `-n <txt>`      | Name to append to the results directory.                                    |
   | `-o <txt>`      | Specify a non-default results directory.                                    |
+  | `--rich-tree-output` | Include reconciliation annotations in resolved gene trees as NHX. Off by default. |
   | `-pof`    | Save the pairwise ortholog files. With many species (a file for each pair, n × (n−1) files), we recommend running without it and then making only the files you need with the `split_ortholog_files` tool (`--species`, `--partners`, `-t`), as `split_ortholog_files <Results_dir>`, or `python tools/split_ortholog_files.py <Results_dir>` from the source code without installing OrthoFinder. |
   | `-mog` | Also keep the MCL orthogroups (before the HOGs) in a full run, as `Orthogroups/MCL_Orthogroups.tsv` etc. They are always written with `-og`, `-ogt` or `-ost`, or if the run fails. |
 
@@ -314,6 +315,10 @@ OrthoFinder extends its phylogenetic approach to orthogroups, defining orthogrou
 
 **```/Resolved_Gene_Trees```**
 - A rooted phylogenetic tree inferred for each orthogroup with 4 or more sequences and resolved using the OrthoFinder hybrid species-overlap/duplication-loss coalescent model.
+- By default, resolved gene trees are written in standard Newick. With `--rich-tree-output`, available annotations are written as NHX comments:
+  - `sp_node` identifies the corresponding species-tree node or species ID.
+  - `dup_type` records the inferred event type, such as `speciation` or `species_overlap_duplication`.
+  - `X=True` marks a gene identified as misplaced during reconciliation.
 
 **```/Species_Tree```**
 - `SpeciesTree_rooted.txt` is a species tree inferred using STAG or ASTRAL-Pro.
