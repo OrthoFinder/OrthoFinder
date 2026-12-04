@@ -1,12 +1,15 @@
 import gzip
 import random
 import subprocess
+from unittest.mock import Mock
+
+import pytest
 
 from orthofinder.orthology.hog_writer import HogWriter
 from orthofinder.orthology.ortholog_writers import (
     GzipBuffers, LazyFileCache, OrderedCommitter, OrderedHogCommitter, sorted_lines,
 )
-from orthofinder.phylo import tree
+from orthofinder.phylo import taxa, tree
 
 
 def test_gzip_buffers_members_and_budget(tmp_path):
@@ -170,7 +173,6 @@ def test_buffers_over_budget_write_largest_down_to_half(tmp_path):
 
 def test_resolved_tree_not_written_stops_the_run(tmp_path, monkeypatch):
     # (the tree's orthologs and HOGs must not be dropped with only a warning)
-    import pytest
     from orthofinder.orthology import tree_analyser
     from orthofinder.utils.parallel_task_manager import WorkerError
     ta = object.__new__(tree_analyser.TreeAnalyser)
@@ -183,3 +185,48 @@ def test_resolved_tree_not_written_stops_the_run(tmp_path, monkeypatch):
     monkeypatch.setattr(tree_analyser.phylo_taxa, "rename_tree_taxa", fails)
     with pytest.raises(WorkerError, match="OG0000005"):
         ta.write_resolved_tree(None, 5)
+
+
+def test_rich_tree_output_is_opt_in():
+    from orthofinder.run.process_args import _read_options
+
+    assert _read_options([], None)[0].rich_tree_output is False
+    assert _read_options(["--rich-tree-output"], None)[0].rich_tree_output is True
+
+
+@pytest.fixture
+def reconciled_gene_tree(monkeypatch):
+    from orthofinder.orthology import tree_analyser
+
+    species_tree = tree.Tree("((0,1)N1,2)N0;", format=1)
+    gene_tree = tree.Tree("(((0_0:1,1_0:2):3,0_1:4):5,(0_2:6,2_0:7):8);", format=1)
+    names = {"0_0": "a", "1_0": "b", "0_1": "c", "0_2": "d", "2_0": "e"}
+
+    monkeypatch.setattr(
+        tree_analyser, "resolve_overlap", Mock(side_effect=[(True, {"0_2"}), (False, set())]),
+    )
+    tree_analyser.get_orthologs_from_tree(
+        0, gene_tree, species_tree, tree_analyser.gene_to_species_dash, {}, q_no_recon=True,
+    )
+    return gene_tree, names
+
+
+def test_resolved_tree_plain_output(tmp_path, reconciled_gene_tree):
+    gene_tree, names = reconciled_gene_tree
+    output = tmp_path / "OG0000000.txt"
+    taxa.rename_tree_taxa(gene_tree, output, names, q_support=False)
+
+    assert output.read_text() == "(((a:1,b:2)n2:3,c:4)n1:5,(d:6,e:7)n3:8)n0;"
+
+
+def test_resolved_tree_rich_output(tmp_path, reconciled_gene_tree):
+    gene_tree, names = reconciled_gene_tree
+    output = tmp_path / "OG0000000.txt"
+    taxa.rename_tree_taxa(gene_tree, output, names, q_support=False, rich_tree_output=True)
+
+    assert output.read_text() == (
+        "(((a:1,b:2)n2:3[&&NHX:sp_node=N1:dup_type=speciation],c:4)"
+        "n1:5[&&NHX:sp_node=N1:dup_type=species_overlap_duplication],"
+        "(d:6[&&NHX:X=True],e:7)n3:8[&&NHX:sp_node=N0:dup_type=speciation])"
+        "n0:1[&&NHX:sp_node=N0:dup_type=speciation];"
+    )
