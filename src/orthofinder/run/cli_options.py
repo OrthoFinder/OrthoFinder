@@ -119,6 +119,8 @@ OUTPUT_OPTIONS = {
         {"names": ("-n", "--name"), "value": "txt", "read": "name", "help": "Name to append to the results directory"},
         {"names": ("-o", "--output"), "value": "txt", "read": "output", "help": "Non-default results directory"},
         {"names": ("-X",), "set": {"q_add_species_to_ids": False}, "help": "Gene names without their species prefix in gene trees, alignments and Duplications.tsv"},
+        {"names": ("--rich-tree-output",), "set": {"rich_tree_output": True},
+         "help": "Include reconciliation annotations in resolved gene trees as NHX"},
         {"names": ("-pof", "--pairwise-ortholog-files"), "set": {"save_space": False},
          "help": "Save the pairwise ortholog files. With many species (a file for each pair, n x (n-1) files), "
                  "it is better to run without it and then make only the files needed with the "

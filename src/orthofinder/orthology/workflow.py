@@ -159,6 +159,7 @@ def orthologs_workflow(
         save_space=False,
         root_from_previous=False,
         i_og_restart=0,
+        rich_tree_output: bool = False,
     ):
     og_set = orthogroups_set.OrthogroupSet(
         options.min_seq,
@@ -245,6 +246,7 @@ def orthologs_workflow(
         seqs_info, species_names_dict, species_info_obj, options, species_to_use, recon_method,
         n_high_parallel, n_low_parallel, user_species_tree, q_phyldog,
         q_split_para_clades, root_from_previous, i_og_restart=i_og_restart,
+        rich_tree_output=rich_tree_output,
     )
 
 
@@ -253,6 +255,7 @@ def infer_orthologs_and_write_results(
         seqs_info, species_names_dict, species_info_obj, options, species_to_use, recon_method,
         n_high_parallel, n_low_parallel, user_species_tree, q_phyldog,
         q_split_para_clades, root_from_previous, i_og_restart=0, prev_wd=None,
+        rich_tree_output: bool = False,
     ):
     """
     From the rooted species tree to the results: orthologs and HOGs, then
@@ -329,7 +332,8 @@ def infer_orthologs_and_write_results(
         exist_msa=options.q_msa_trees,
         write_hog_tree=False,
         write_to_rd=True,
-        fd_limit=options.fd_limit
+        fd_limit=options.fd_limit,
+        rich_tree_output=rich_tree_output,
     )
 
     # (the sequences of the single-copy orthogroups only, read when they are known:
@@ -484,6 +488,7 @@ def infer_orthologs(
         write_to_rd=True,
         fd_limit=None,
         write_named_hogs=True,
+        rich_tree_output: bool = False,
     ):
     """ C. Gene tree rooting & orthologs
     write_to_rd: write the results files (the species tree's too), else only the working directory's
@@ -522,6 +527,7 @@ def infer_orthologs(
         write_to_rd=write_to_rd,
         fd_limit=fd_limit,
         write_named_hogs=write_named_hogs,
+        rich_tree_output=rich_tree_output,
     )
     # util.print_time("Done Recon")
 
@@ -560,6 +566,7 @@ def orthologs_from_gene_trees(
         save_space=False,
         root_from_previous=False,
         i_og_restart=0,
+        rich_tree_output: bool = False,
 ):
     """
     Restart from the gene trees (-fgt): the gene trees of a run stopped after
@@ -614,6 +621,7 @@ def orthologs_from_gene_trees(
         n_high_parallel, n_low_parallel, user_species_tree, q_phyldog,
         q_split_para_clades, root_from_previous, i_og_restart=i_og_restart,
         prev_wd=prev_wd,
+        rich_tree_output=rich_tree_output,
     )
 
 
@@ -631,6 +639,7 @@ def orthologs_from_gene_species_trees(
         user_species_tree_fn,
         q_split_para_clades=False,
         i_og_restart=0,
+        rich_tree_output: bool = False,
 ):
     """
     Restart from the species tree (-fst): the gene trees and the (unrooted)
@@ -681,4 +690,5 @@ def orthologs_from_gene_species_trees(
         seqs_info, species_names_dict, species_info_obj, options, species_to_use, recon_method,
         n_high_parallel, n_low_parallel, user_species_tree_fn, options.q_phyldog,
         q_split_para_clades, False, i_og_restart=i_og_restart, prev_wd=prev_wd,
+        rich_tree_output=rich_tree_output,
     )

@@ -57,6 +57,7 @@ def reconciliation_and_orthologs(
         write_to_rd=True,
         fd_limit=None,
         write_named_hogs=True,
+        rich_tree_output: bool = False,
     ):
 
     species_tree_ids_fn = file_handler.handler.get_species_tree_ids_rooted_fn()
@@ -126,6 +127,7 @@ def reconciliation_and_orthologs(
             write_hog_tree=write_hog_tree,
             fd_limit=fd_limit,
             last_ortholog_lines=last_ortholog_lines,
+            rich_tree_output=rich_tree_output,
         )
         if n_orthologs_last is not None:
             n_orthologs_sp_pair += n_orthologs_last
@@ -266,6 +268,7 @@ def do_orthologs_for_ortho_finder(
         write_hog_tree=True,
         fd_limit=None,
         last_ortholog_lines=None,
+        rich_tree_output: bool = False,
     ):
     try:
         species_dict = og_set.species_dict()
@@ -333,7 +336,9 @@ def do_orthologs_for_ortho_finder(
                 for completed_tasks, iog in enumerate(iogs4, start=1):
                     # (the counts added to n_orthologs_sp_pair, as the parallel workers do:
                     # not a species x species NOrthoSp per tree)
-                    result = ta.analyse_tree(iog, n_ortho_acc=n_orthologs_sp_pair)
+                    result = ta.analyse_tree(
+                        iog, n_ortho_acc=n_orthologs_sp_pair, rich_tree_output=rich_tree_output,
+                    )
 
                     if result is None:
                         progressbar.update(task, advance=1)
@@ -375,6 +380,7 @@ def do_orthologs_for_ortho_finder(
                 fd_limit=fd_limit,
                 writer_queue_size=max(4 * n_parallel, 32),
                 spill_dir=file_handler.handler.get_working_directory_write(),
+                rich_tree_output=rich_tree_output,
             )
 
 

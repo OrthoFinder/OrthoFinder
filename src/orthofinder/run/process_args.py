@@ -87,6 +87,7 @@ class Options(object):
         self.save_space = True  # On complete, have only one orthologs file per species
         self.keep_gene_trees = False  # --keep-gene-trees
         self.keep_resolved_gene_trees = False  # --keep-resolved-gene-trees
+        self.rich_tree_output = False
         self.keep_legacy = False  # --keep-legacy
         self.orthoxml = False  # --orthoxml (-x): also write the orthogroups and HOGs as OrthoXML
         self.species_tree_alignment = False  # --concat-alignment: with -ST, also write the concatenated alignment

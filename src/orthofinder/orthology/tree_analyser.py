@@ -94,7 +94,7 @@ class TreeAnalyser(object):
         self.other_names = other_names
 
 
-    def analyse_tree(self, iog, n_ortho_acc=None):
+    def analyse_tree(self, iog, n_ortho_acc=None, rich_tree_output: bool = False):
         """
         Analyse one gene tree.
 
@@ -159,7 +159,7 @@ class TreeAnalyser(object):
                 self.q_split_paralogous_clades,
             )
 
-            self.write_resolved_tree(recon_tree, iog)
+            self.write_resolved_tree(recon_tree, iog, rich_tree_output=rich_tree_output)
 
             if n_ortho_acc is not None:
                 # Only count trees that were analysed completely.
@@ -194,7 +194,7 @@ class TreeAnalyser(object):
                 "cached_hogs": [],
             }
 
-    def write_resolved_tree(self, recon_tree, iog):
+    def write_resolved_tree(self, recon_tree, iog, rich_tree_output: bool = False):
         """
         The resolved gene tree: with the gene names (the second pass, the results),
         or with the gene IDs (the first pass, read by the update of the orthogroups:
@@ -210,7 +210,10 @@ class TreeAnalyser(object):
         else:
             ids_map = self.spec_seq_dict
         try:
-            phylo_taxa.rename_tree_taxa(recon_tree, fn, ids_map, q_support=False, q_fix_negatives=True)
+            phylo_taxa.rename_tree_taxa(
+                recon_tree, fn, ids_map, q_support=False, q_fix_negatives=True,
+                rich_tree_output=rich_tree_output and not self.write_hog_tree,
+            )
         except Exception as e:
             raise parallel_task_manager.WorkerError(
                 "ERROR: Cannot write the resolved gene tree of OG%07d, %s (%s: %s)" % (iog, fn, type(e).__name__, e))

@@ -58,6 +58,7 @@ def worker_run_orthologs_method_pipeline(
         need_ortholog_output,
         n_orthologs_cache=100,
         write_hog_tree=False,
+        rich_tree_output: bool = False,
     ):
     """
     Analyse OGs and route HOG and non-HOG output independently.
@@ -96,7 +97,9 @@ def worker_run_orthologs_method_pipeline(
                 break
 
             progress_queue.put(("start", worker_pid, iog))
-            result = tree_analyser.analyse_tree(iog, n_ortho_acc=n_ortho_acc)
+            result = tree_analyser.analyse_tree(
+                iog, n_ortho_acc=n_ortho_acc, rich_tree_output=rich_tree_output,
+            )
 
             if result is None:
                 hog_queue.put(("skip", iog))
@@ -161,6 +164,7 @@ def run_orthologs_parallel_pipeline(
         writer_queue_size=None,
         n_writer_processes=None,
         spill_dir=None,
+        rich_tree_output: bool = False,
     ):
     """
     Parallel tree analysis with two output paths.
@@ -258,6 +262,7 @@ def run_orthologs_parallel_pipeline(
                 output_writer.need_ortholog_output,
                 n_orthologs_cache,
                 write_hog_tree,
+                rich_tree_output,
             )
         )
         for _ in range(n_processes)
