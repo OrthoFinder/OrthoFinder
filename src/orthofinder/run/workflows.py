@@ -52,6 +52,7 @@ def get_orthologs(
         save_space=options.save_space,
         root_from_previous=False,
         i_og_restart=i_og_restart,
+        rich_tree_output=options.rich_tree_output,
     )
 
 def add_species(ctx):
@@ -274,6 +275,7 @@ def from_gene_trees(ctx):
         save_space=options.save_space,
         root_from_previous=False,
         i_og_restart=i_og_restart_state,
+        rich_tree_output=options.rich_tree_output,
     )
     ctx.options = options  # check_options may make new options
     return species_info_obj, species_names_dict
@@ -313,6 +315,7 @@ def from_species_trees(ctx):
         options.species_tree_fn,
         q_split_para_clades=options.q_split_para_clades,
         i_og_restart=i_og_restart_state,
+        rich_tree_output=options.rich_tree_output,
     )
     ctx.options = options  # check_options may make new options
     return species_info_obj, species_names_dict
